@@ -7,40 +7,24 @@ export type OrderType = { limit?: LimitOrder; trigger?: TriggerOrder };
 export type Cloid = string;
 export type OidOrCloid = number | Cloid;
 
-export interface OrderRequest {
-  coin: string;
-  is_buy: boolean;
-  sz: number | string;
-  limit_px: number | string;
-  order_type: OrderType;
-  reduce_only: boolean;
-  cloid?: string;
-  grouping?: Grouping;
-  builder?: Builder;
-}
-
 interface BaseOrder {
-  vaultAddress?: string;
-  grouping?: Grouping;
-  builder?: Builder;
-}
-
-export interface Order extends BaseOrder {
-  coin: string;
+  /**
+   * `BTC`, `ETH` or `@1`, `@2` etc..
+   */
+  asset: string;
   is_buy: boolean;
   sz: number | string;
   limit_px: number | string;
   order_type: OrderType;
   reduce_only: boolean;
   cloid?: Cloid;
-  orders?: undefined;
+  vaultAddress?: string;
 }
 
-export interface MultiOrder extends BaseOrder {
-  orders: OrderRequest[];
+export interface OrderRequest extends BaseOrder {
+  grouping?: Grouping;
+  builder?: Builder;
 }
-
-export type BulkOrderRequest = MultiOrder;
 
 export interface Builder {
   address: string;
@@ -185,7 +169,6 @@ export interface WsOrder {
   };
   status: string;
   statusTimestamp: number;
-  user: string;
 }
 
 export type WsUserEvent = (WsFill[] | WsUserFunding | WsLiquidation | WsNonUserCancel[]) & {
@@ -237,13 +220,13 @@ export interface SpotClearinghouseState {
   }[];
 }
 
-export type FrontendOpenOrders = {
+export type FrontendOpenOrder = {
   coin: string;
   isPositionTpsl: boolean;
   isTrigger: boolean;
   limitPx: string;
   oid: number;
-  orderType: string;
+  orderType: string | 'Take Profit Market' | 'Stop Market';
   origSz: string;
   reduceOnly: boolean;
   side: string;
@@ -251,7 +234,9 @@ export type FrontendOpenOrders = {
   timestamp: number;
   triggerCondition: string;
   triggerPx: string;
-}[];
+  tif?: Tif;
+};
+export type FrontendOpenOrders = FrontendOpenOrder[];
 
 export interface UserRateLimit {
   [key: string]: any;
@@ -1151,7 +1136,7 @@ export interface UserOrderHistoryEntry {
     reduceOnly: boolean;
     orderType: string;
     origSz: string;
-    tif: string;
+    tif?: Tif;
     cloid: string | null;
   };
   status: 'filled' | 'open' | 'canceled' | 'triggered' | 'rejected' | 'marginCanceled';
@@ -1191,3 +1176,20 @@ export interface ParsedPostResponse {
   payload: any;
   ts: number;
 }
+
+export type HyperliquidPerpAssetInfo = {
+  user: string; // wallet address
+  coin: string; // e.g. "APT"
+  leverage: {
+    type: 'cross' | 'isolated'; // leverage mode
+    value: number; // leverage multiplier
+  };
+  maxTradeSzs: string[]; // numeric strings
+  availableToTrade: string[]; // numeric strings
+  markPx: string; // numeric string (mark price)
+};
+
+export type ExchangeApiResponse = {
+  status: 'ok' | 'err';
+  response: any;
+};
